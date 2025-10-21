@@ -1,5 +1,6 @@
 import { ReactNode } from "react";
 import React from "react";
+import * as Sentry from "@sentry/react";
 interface State {
   hasError: boolean;
 }
@@ -13,20 +14,23 @@ class ErrorBoundary extends React.Component<ErrorBoundaryProps, State> {
     super(props);
     this.state = { hasError: false };
   }
-  static getDerivedStateFromError(error:Error):State{
-    return {hasError:true};
+  static getDerivedStateFromError(error: Error): State {
+    return { hasError: true };
   }
-  componentDidCatch(error:Error,errorInfo:React.ErrorInfo){
-    console.log({error,errorInfo});
+  componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
+    // console.log({error,errorInfo});
+    Sentry.captureException(error, { extra: errorInfo });
   }
-  render(){
-    if(this.state.hasError){
-        return(
-            <div>
-                <h2>Oops, there is and error!</h2>
-                <button onClick={()=>this.setState({hasError:false})}>Try again?</button>
-            </div>
-        );
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div>
+          <h2>Oops, there is and error!</h2>
+          <button onClick={() => this.setState({ hasError: false })}>
+            Try again?
+          </button>
+        </div>
+      );
     }
     return this.props.children;
   }
